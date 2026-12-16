@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Drone Delivery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071321;color:#eef7ff;font-family:Arial,sans-serif;overflow:hidden}
+header{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#10263b}
+h1{font-size:18px;margin:0;color:#67d5ff}#stats{font-size:13px}
+#game{display:block;width:100vw;height:calc(100dvh - 150px);background:linear-gradient(#7ec8e8 0 55%,#4b8d62 55% 100%)}
+#panel{height:96px;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:8px;background:#10263b}
+button{border:0;border-radius:12px;padding:13px 16px;background:#168bd0;color:white;font-weight:bold;font-size:15px}
+button:active{transform:scale(.96);background:#0b639c}.hint{text-align:center;font-size:12px;color:#b8d5e8;padding:4px}
+</style>
+</head>
+<body>
+<header><h1>🚁 DRONE DELIVERY</h1><div id="stats">Packages: 0 | Battery: 100%</div></header>
+<canvas id="game"></canvas>
+<div class="hint">Use the arrows to fly. Land on the yellow delivery pad to deliver a package.</div>
+<div id="panel">
+<button id="left">◀</button><button id="up">▲</button><button id="down">▼</button><button id="right">▶</button><button id="drop">DROP</button>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let w=0,h=0,drone={x:80,y:100},pad={x:0,y:0},packages=0,battery=100,keys={};
+function resize(){const r=canvas.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=r.width;h=r.height;pad={x:w-95,y:h-65};}
+window.addEventListener('resize',resize);resize();
+function move(dx,dy){drone.x=Math.max(20,Math.min(w-20,drone.x+dx));drone.y=Math.max(20,Math.min(h-20,drone.y+dy));battery=Math.max(0,battery-.03);}
+function bind(id,dx,dy){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();move(dx,dy)});}
+bind('left',-14,0);bind('right',14,0);bind('up',0,-14);bind('down',0,14);
+document.getElementById('drop').addEventListener('click',()=>{if(Math.hypot(drone.x-pad.x,drone.y-pad.y)<48){packages++;battery=Math.min(100,battery+12);pad.x=50+Math.random()*(w-100);pad.y=50+Math.random()*(h-100);}else{alert('Fly closer to the yellow delivery pad first!');}});
+function draw(){
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle='#75bfe0';ctx.fillRect(0,0,w,h*.55);
+ ctx.fillStyle='#4b8d62';ctx.fillRect(0,h*.55,w,h*.45);
+ ctx.fillStyle='#3b704e';for(let i=0;i<10;i++){let x=(i*137+35)%w;ctx.beginPath();ctx.arc(x,h*.72,18,0,7);ctx.fill();}
+ ctx.fillStyle='#ffd34e';ctx.fillRect(pad.x-25,pad.y-25,50,50);
+ ctx.fillStyle='#4b3500';ctx.font='bold 12px Arial';ctx.fillText('DROP',pad.x-17,pad.y+4);
+ ctx.save();ctx.translate(drone.x,drone.y);ctx.fillStyle='#142d45';ctx.fillRect(-16,-7,32,14);ctx.strokeStyle='#e8f7ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-27,-12);ctx.lineTo(27,-12);ctx.moveTo(-27,12);ctx.lineTo(27,12);ctx.stroke();ctx.fillStyle='#ffcf55';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.restore();
+ document.getElementById('stats').textContent='Packages: '+packages+' | Battery: '+Math.round(battery)+'%';
+ if(battery<=0){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,0,w,h);ctx.fillStyle='white';ctx.font='bold 24px Arial';ctx.fillText('Battery empty — refresh to restart',20,h/2);}
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
